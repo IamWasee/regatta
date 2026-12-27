@@ -94,7 +94,8 @@ async function pictureOnScreen(t, area) {
         bottom: (y1 - 1 - maxY) / sy,
         width: (maxX - minX + 1) / sx,
         height: (maxY - minY + 1) / sy,
-        bright
+        bright,
+        meta: { scale, dips, width, height, bitmapLength: bitmap.length, viewport: args.viewport, area: args.area }
       }
     },
     { area, viewport }
@@ -157,6 +158,7 @@ async function checkLayout(t, label) {
   const view = await rect(win, '[data-testid=video-webview]')
   const guest = await guestLayout(win)
   const seen = await pictureOnScreen(t, player)
+  console.log(`VIDEO_DEBUG ${label} ${JSON.stringify({ player, view, guest, meta: seen?.meta ?? null })}`)
   const aspect = guest.sw / guest.sh
   t.check(`${label}: the webview fills the player area`, near(view.w, player.w, 1) && near(view.h, player.h, 1), `${view.w}x${view.h} in ${player.w}x${player.h}`)
   t.check(`${label}: the page sees that same size`, near(guest.iw, view.w, 1) && near(guest.ih, view.h, 1), `${guest.iw}x${guest.ih}`)
@@ -356,6 +358,40 @@ export default async function video() {
     t.check('the first scene is the one marked as playing', (await win.getAttribute('[data-testid=video-scene-panes]', 'data-active')) === 'true')
     t.check('every scene block has its thumbnail', (await win.locator('[data-testid^=video-scene-] img').count()) === 4)
     t.check('a wide video fills its blocks with the thumbnails', (await win.evaluate(() => [...document.querySelectorAll('[data-testid^=video-scene-] img')].every((img) => getComputedStyle(img).objectFit === 'cover'))))
+    let thumbFiles = []
+    try {
+      thumbFiles = readdirSync(join(t.profile, 'videos', ids.wide, 'thumbs')).map((name) => {
+        const bytes = readFileSync(join(t.profile, 'videos', ids.wide, 'thumbs', name))
+        return { name, size: bytes.length, signature: bytes.subarray(0, 8).toString('hex') }
+      })
+    } catch (err) {
+      thumbFiles = [{ error: String(err) }]
+    }
+    const thumbDom = await win.evaluate(async () => {
+      const imgs = [...document.querySelectorAll('[data-testid^=video-scene-] img')]
+      const first = imgs[0]
+      let fetched = null
+      if (first) {
+        try {
+          const response = await fetch(first.src)
+          const body = await response.arrayBuffer()
+          fetched = { status: response.status, type: response.headers.get('content-type'), size: body.byteLength }
+        } catch (err) {
+          fetched = { error: String(err) }
+        }
+      }
+      return { imgs: imgs.map((img) => ({ src: img.src, complete: img.complete, naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight })), fetched }
+    })
+    const thumbProtocol = await t.app.evaluate(async ({ net }, url) => {
+      try {
+        const response = await net.fetch(url)
+        const body = await response.arrayBuffer()
+        return { status: response.status, type: response.headers.get('content-type'), size: body.byteLength }
+      } catch (err) {
+        return { error: String(err) }
+      }
+    }, `regatta-video://${ids.wide}/thumbs/panes.png`)
+    console.log(`THUMB_DEBUG ${JSON.stringify({ files: thumbFiles, dom: thumbDom, protocol: thumbProtocol })}`)
     await win.waitForFunction(
       () => [...document.querySelectorAll('[data-testid^=video-scene-] img')].every((img) => img.complete && img.naturalWidth > 0),
       undefined,

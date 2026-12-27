@@ -1,0 +1,41 @@
+name: e2e proof
+
+on:
+  push:
+    branches: [proof/e2e-*]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: proof ${{ matrix.part }}
+    runs-on: macos-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: polish2-r1, tests: "polish2" }
+          - { part: polish2-r2, tests: "polish2" }
+          - { part: polish2-r3, tests: "polish2" }
+          - { part: polish2-r4, tests: "polish2" }
+          - { part: polish2-r5, tests: "polish2" }
+          - { part: video-debug-r1, tests: "video" }
+          - { part: video-debug-r2, tests: "video" }
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build app
+        run: npm run build
+      - name: Run proof tests
+        run: proof/e2e-shard.sh ${{ matrix.tests }}
