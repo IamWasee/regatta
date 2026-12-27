@@ -12,7 +12,7 @@ export const VIDEO_PARTITION = 'regatta-video'
 /** Must run before the app is ready. */
 export function registerVideoScheme(): void {
   protocol.registerSchemesAsPrivileged([
-    { scheme: VIDEO_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
+    { scheme: VIDEO_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: process.env['REGATTA_VIDEO_CORS'] === '1' } }
   ])
 }
 
