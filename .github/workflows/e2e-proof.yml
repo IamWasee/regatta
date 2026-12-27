@@ -1,0 +1,55 @@
+name: e2e proof
+
+on:
+  push:
+    branches: [proof/e2e-*]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: proof ${{ matrix.part }}
+    runs-on: macos-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: video-hidden-r1, visible: "0" }
+          - { part: video-hidden-r2, visible: "0" }
+          - { part: video-visible-r1, visible: "1" }
+          - { part: video-visible-r2, visible: "1" }
+          - { part: video-visible-r3, visible: "1" }
+          - { part: video-visible-r4, visible: "1" }
+          - { part: video-visible-r5, visible: "1" }
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build app
+        run: npm run build
+      - name: Run proof tests
+        env:
+          REGATTA_E2E_VISIBLE: ${{ matrix.visible }}
+        run: proof/e2e-shard.sh video
+      - name: Print one proof picture
+        if: always() && contains(matrix.part, '-r1')
+        run: |
+          f=/tmp/regatta-e2e/video/06-t01_5-plan.png
+          if [ -f "$f" ]; then
+            sips -g pixelWidth -g pixelHeight "$f" || true
+            echo SHOT_BASE64_BEGIN
+            openssl base64 -in "$f"
+            echo SHOT_BASE64_END
+          else
+            echo "no proof picture at $f"
+          fi
