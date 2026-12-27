@@ -11,12 +11,71 @@ jobs:
   probe:
     name: proof ${{ matrix.part }}
     runs-on: macos-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { part: smoke, tests: "core world" }
+          - { part: s1r1, tests: "video" }
+          - { part: s1r2, tests: "video" }
+          - { part: s1r3, tests: "video" }
+          - { part: s1r4, tests: "video" }
+          - { part: s1r5, tests: "video" }
+          - { part: s2r1, tests: "night memory" }
+          - { part: s2r2, tests: "night memory" }
+          - { part: s2r3, tests: "night memory" }
+          - { part: s2r4, tests: "night memory" }
+          - { part: s2r5, tests: "night memory" }
+          - { part: s3r1, tests: "flows services find" }
+          - { part: s3r2, tests: "flows services find" }
+          - { part: s3r3, tests: "flows services find" }
+          - { part: s3r4, tests: "flows services find" }
+          - { part: s3r5, tests: "flows services find" }
+          - { part: s4r1, tests: "video-render git-diff-view schedules relay" }
+          - { part: s4r2, tests: "video-render git-diff-view schedules relay" }
+          - { part: s4r3, tests: "video-render git-diff-view schedules relay" }
+          - { part: s4r4, tests: "video-render git-diff-view schedules relay" }
+          - { part: s4r5, tests: "video-render git-diff-view schedules relay" }
+          - { part: s5r1, tests: "polish2 mcp broadcast onboarding agents" }
+          - { part: s5r2, tests: "polish2 mcp broadcast onboarding agents" }
+          - { part: s5r3, tests: "polish2 mcp broadcast onboarding agents" }
+          - { part: s5r4, tests: "polish2 mcp broadcast onboarding agents" }
+          - { part: s5r5, tests: "polish2 mcp broadcast onboarding agents" }
+          - { part: s6r1, tests: "board gaps accounts device skills" }
+          - { part: s6r2, tests: "board gaps accounts device skills" }
+          - { part: s6r3, tests: "board gaps accounts device skills" }
+          - { part: s6r4, tests: "board gaps accounts device skills" }
+          - { part: s6r5, tests: "board gaps accounts device skills" }
+          - { part: s7r1, tests: "tasks checkpoints worktrees shortcuts inbox" }
+          - { part: s7r2, tests: "tasks checkpoints worktrees shortcuts inbox" }
+          - { part: s7r3, tests: "tasks checkpoints worktrees shortcuts inbox" }
+          - { part: s7r4, tests: "tasks checkpoints worktrees shortcuts inbox" }
+          - { part: s7r5, tests: "tasks checkpoints worktrees shortcuts inbox" }
+          - { part: s8r1, tests: "storage files reasoning preview quick-actions" }
+          - { part: s8r2, tests: "storage files reasoning preview quick-actions" }
+          - { part: s8r3, tests: "storage files reasoning preview quick-actions" }
+          - { part: s8r4, tests: "storage files reasoning preview quick-actions" }
+          - { part: s8r5, tests: "storage files reasoning preview quick-actions" }
+          - { part: s9r1, tests: "git budgets heats thread core" }
+          - { part: s9r2, tests: "git budgets heats thread core" }
+          - { part: s9r3, tests: "git budgets heats thread core" }
+          - { part: s9r4, tests: "git budgets heats thread core" }
+          - { part: s9r5, tests: "git budgets heats thread core" }
+          - { part: s10r1, tests: "anywhere-shots themes chat handoff settings" }
+          - { part: s10r2, tests: "anywhere-shots themes chat handoff settings" }
+          - { part: s10r3, tests: "anywhere-shots themes chat handoff settings" }
+          - { part: s10r4, tests: "anywhere-shots themes chat handoff settings" }
+          - { part: s10r5, tests: "anywhere-shots themes chat handoff settings" }
+          - { part: s11r1, tests: "spotfix polish agent-tools start anywhere" }
+          - { part: s11r2, tests: "spotfix polish agent-tools start anywhere" }
+          - { part: s11r3, tests: "spotfix polish agent-tools start anywhere" }
+          - { part: s11r4, tests: "spotfix polish agent-tools start anywhere" }
+          - { part: s11r5, tests: "spotfix polish agent-tools start anywhere" }
+          - { part: s12r1, tests: "world approvals dictation servers packaged" }
+          - { part: s12r2, tests: "world approvals dictation servers packaged" }
+          - { part: s12r3, tests: "world approvals dictation servers packaged" }
+          - { part: s12r4, tests: "world approvals dictation servers packaged" }
+          - { part: s12r5, tests: "world approvals dictation servers packaged" }
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
